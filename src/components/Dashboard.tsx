@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import AdminPanel from "@/components/AdminPanel";
 
 type Role="teacher"|"student"|"parent"|"pending";
 export default function Dashboard({email,displayName,role}:{email:string;displayName:string;role:Role|string}) {
   const [code,setCode]=useState(""); const [msg,setMsg]=useState(""); const [busy,setBusy]=useState(false);
+  const [inviteToken,setInviteToken]=useState(""); const [inviteMsg,setInviteMsg]=useState("");
   async function bindChild(e:React.FormEvent){
     e.preventDefault();setBusy(true);setMsg("");
     try{
@@ -14,6 +16,7 @@ export default function Dashboard({email,displayName,role}:{email:string;display
     }catch(err){setMsg(err instanceof Error?err.message:"绑定失败");}
     finally{setBusy(false);}
   }
+  async function redeemInvite(e:React.FormEvent){e.preventDefault();setBusy(true);setInviteMsg("");const {error}=await createClient().rpc("redeem_teacher_invitation",{p_token:inviteToken.trim(),p_display_name:displayName});setInviteMsg(error?error.message:"教师邀请兑换成功，请刷新页面。");setBusy(false);}
   async function logout(){await createClient().auth.signOut();location.reload();}
   return <main style={{maxWidth:1000,margin:"35px auto",padding:18}}>
     <header className="card" style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
@@ -34,6 +37,8 @@ export default function Dashboard({email,displayName,role}:{email:string;display
         <button className="btn" disabled={busy}>{busy?"提交中…":"绑定孩子"}</button>
       </form>{msg&&<p style={{fontSize:13,marginTop:10}}>{msg}</p>}
     </section>}
+    {role==="pending"&&<section className="card" style={{marginTop:16}}><h3>兑换教师邀请</h3><p className="muted" style={{fontSize:13}}>如果你通过邮箱验证完成注册，请登录后在这里输入管理员发给你的邀请码或链接凭证。</p><form onSubmit={redeemInvite} style={{display:"flex",gap:9,flexWrap:"wrap"}}><input className="input" style={{maxWidth:360}} value={inviteToken} onChange={e=>setInviteToken(e.target.value)} placeholder="粘贴邀请码或链接中的凭证" required/><button className="btn" disabled={busy}>验证并激活教师身份</button></form>{inviteMsg&&<p style={{fontSize:13}}>{inviteMsg}</p>}</section>}
+    <AdminPanel/>
     {role==="teacher"&&<section className="card" style={{marginTop:16}}>
       <h3 style={{marginTop:0}}>教师工作台已连接</h3>
       <p className="muted" style={{fontSize:13}}>数据库基础结构已包含班级、成员、学生档案、积分流水、考勤、任务和家长绑定。下一步可扩展完整管理页面与班级邀请流程。</p>
