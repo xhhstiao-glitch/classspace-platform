@@ -1,0 +1,10 @@
+@import "tailwindcss";
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#243247;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit}
+.card{background:white;border:1px solid #e8edf4;border-radius:16px;padding:18px}
+.btn{background:#2866dc;color:white;border:0;border-radius:10px;padding:10px 15px;font-weight:650;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.input{width:100%;padding:11px 12px;border:1px solid #dce3ed;border-radius:10px;background:white}
+.muted{color:#8492a6}
